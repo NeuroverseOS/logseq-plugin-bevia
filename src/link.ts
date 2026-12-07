@@ -42,7 +42,7 @@ export const nameFor = (g: Graph): string => `Logseq: ${g.name}`;
 /** The line a person reads for each state that can't answer. */
 export function lineFor(link: Link, graph: Graph | null): string {
   if (link.state === "closed") return CLOSED_LINE;
-  if (link.state === "noport" || link.state === "unpaired") return "This graph isn't connected to Bevia yet. Open Bevia Home and press Connect this graph.";
+  if (link.state === "noport" || link.state === "unpaired") return "This graph isn't connected to Bevia yet. Go to Home and press Connect this graph.";
   if (link.state === "waiting") return `Bevia is waiting for you to let this graph in. In the Bevia app, open ${KEYS_PLACE} and press Allow next to "${graph ? nameFor(graph) : "Logseq"}".`;
   return "";
 }

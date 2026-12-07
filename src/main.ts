@@ -173,7 +173,8 @@ function step(n: number, title: string, done: boolean, ...body: Child[]): HTMLEl
 
 function homeView(): HTMLElement {
   const linked = link.state === "linked";
-  const get = button("Get the free Bevia app", () => void downloadFor().then((d) => logseq.App.openExternalLink(d.url)), "primary");
+  // Not finding Bevia doesn't mean it isn't installed, so the download is offered, never pushed.
+  const get = button("Get the free Bevia app", () => void downloadFor().then((d) => logseq.App.openExternalLink(d.url)));
   void downloadFor().then((d) => (get.textContent = d.label));
   const needsPort = link.state === "noport" || link.state === "closed";
   const typeIt = button("Bevia is open but wasn't found? Type its port", () => { showPort = true; render(); }, "bare");
@@ -183,8 +184,8 @@ function homeView(): HTMLElement {
     "div",
     { class: "home" },
     h("p", { class: "lede" }, "Bevia reads your notes and finds how they connect: what agrees, what changed, and where each idea came from. Then ask it anything, with each source and date. It runs on your computer."),
-    step(1, "Get the free Bevia app", link.state !== "noport" && link.state !== "closed",
-      h("p", {}, "Bevia is a free app for Mac and Windows. Open it once and choose the AI it reads with."),
+    step(1, "Open the Bevia app", link.state !== "noport" && link.state !== "closed",
+      h("p", {}, link.state === "noport" || link.state === "closed" ? "Open Bevia on this computer, then press Connect this graph. No Bevia yet? It's free for Mac and Windows." : "Bevia is open on this computer."),
       link.state === "noport" || link.state === "closed" ? get : null),
     step(2, "Connect this graph", linked,
       linked ? h("p", {}, `${graph ? `"${graph.name}"` : "This graph"} is connected.`) : h("p", {}, "With Bevia open, one press connects this graph to it."),
@@ -320,7 +321,9 @@ function render(): void {
       h("span", { class: "grow" }),
       button("✕", () => logseq.hideMainUI(), "bare"),
     ),
-    statusEl,
+    // On Home the steps say what to do; a line on top repeating them was confusing (founder 2026-12-06, in Logseq 2.0:
+    // "see how it says this at the top? its really confusing"). It shows on Chat, and on Home only once connected.
+    ...(tab === "chat" || link.state === "linked" ? [statusEl] : []),
     tab === "home" ? homeView() : chatView(),
   );
 }
