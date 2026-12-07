@@ -37,7 +37,12 @@ function words(text: string, cls = "words"): HTMLElement {
 }
 function sourced(items: SourcedItem[]): HTMLElement {
   const list = h("ul", { class: "sourced" });
-  for (const it of items) list.append(h("li", {}, h("div", {}, it.said), sourceAndDate(it) ? h("div", { class: "from" }, sourceAndDate(it)) : null));
+  for (const it of items) {
+    const from = sourceAndDate(it);
+    const open = it.link ? h("a", { class: "open", href: "#", title: it.link }, "Open source") : null;
+    open?.addEventListener("click", (e) => { e.preventDefault(); void logseq.App.openExternalLink(it.link as string); });
+    list.append(h("li", {}, h("div", {}, it.said), from || open ? h("div", { class: "from" }, from, open ? " · " : "", open) : null));
+  }
   return list;
 }
 
@@ -224,8 +229,21 @@ async function send(text: string, clarification?: { answers: string; chosen: unk
       else if (reply.kind === "clarify") {
         pendingClarify = { question, attemptsUsed: reply.attemptsUsed };
         const box = h("div", {}, words(reply.question));
-        const pick = (o: AskOption): void => void send("", { answers: o.label, chosen: o.value, attempts_used: reply.attemptsUsed });
-        box.append(h("div", { class: "row" }, ...reply.options.map((o) => button(o.label, () => pick(o)))));
+        const answers = reply.id || reply.question;
+        if (reply.multiple) {
+          // Pick one or several, then ask: the picked options' values go back as one list, and only their sources are read.
+          const picked = new Set<AskOption>();
+          const go = button("Ask", () => { if (picked.size) void send("", { answers, chosen: [...picked].map((o) => o.value), attempts_used: reply.attemptsUsed }); }, "primary");
+          go.disabled = true;
+          const toggles = reply.options.map((o) => {
+            const b = button(o.label, () => { if (picked.delete(o)) b.classList.remove("on"); else { picked.add(o); b.classList.add("on"); } go.disabled = picked.size === 0; });
+            return b;
+          });
+          box.append(h("div", { class: "row" }, ...toggles), h("div", { class: "row" }, go));
+        } else {
+          const pick = (o: AskOption): void => void send("", { answers, chosen: o.value, attempts_used: reply.attemptsUsed });
+          box.append(h("div", { class: "row" }, ...reply.options.map((o) => button(o.label, () => pick(o)))));
+        }
         say(box);
       } else {
         pendingClarify = null;

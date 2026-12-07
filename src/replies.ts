@@ -85,19 +85,31 @@ export interface SourcedItem {
   said: string;
   saidBy: string | null;
   source: string | null;
+  /** The item's own date (its source's clock, published, or file saved), else the day Bevia brought it in. */
   date: string | null;
+  /** True when `date` is the day Bevia brought it in, because the source carries no date of its own. */
+  broughtIn?: boolean;
+  /** Where the source is: a web address, or the file on this computer as a file:// link. */
+  link?: string | null;
 }
 
 function itemsOf(v: unknown): SourcedItem[] {
   if (!Array.isArray(v)) return [];
   return (v as Array<Record<string, unknown>>)
     .filter((x) => x && typeof x.said === "string" && x.said.trim())
-    .map((x) => ({ said: (x.said as string).trim(), saidBy: str(x.said_by), source: str(x.source), date: str(x.date) ?? str(x.own_date) ?? str(x.brought_in) }));
+    .map((x) => {
+      const own = str(x.own_date);
+      const brought = str(x.brought_in);
+      const date = own ?? (brought ? null : str(x.date)) ?? brought;
+      const link = str(x.link);
+      return { said: (x.said as string).trim(), saidBy: str(x.said_by), source: str(x.source), date, broughtIn: !own && !!brought && date === brought, link: link && /^(https?|file):\/\//i.test(link) ? link : null };
+    });
 }
 
-/** "said by, source, date" for an item, the date as its day. */
+/** "said by, source, date" for an item, the date as its day ("brought in" when the source carries no date of its own). */
 export function sourceAndDate(it: SourcedItem): string {
-  return [it.saidBy ? `said by ${it.saidBy}` : null, it.source, it.date ? it.date.slice(0, 10) : null].filter(Boolean).join(" · ");
+  const day = it.date ? `${it.broughtIn ? "brought in " : ""}${it.date.slice(0, 10)}` : null;
+  return [it.saidBy ? `said by ${it.saidBy}` : null, it.source, day].filter(Boolean).join(" · ");
 }
 
 // ── Ask ───────────────────────────────────────────────────────────────
@@ -122,7 +134,7 @@ export type AskReply =
       /** The model that wrote the general sentences, as its service named it. */
       model?: string;
     }
-  | { kind: "clarify"; question: string; options: AskOption[]; attemptsUsed: number }
+  | { kind: "clarify"; question: string; options: AskOption[]; attemptsUsed: number; id: string; multiple: boolean }
   | { kind: "unavailable"; reason: string };
 
 /** Cited pieces from a reply that lists them by number, each ending in a note of its date. */
@@ -157,6 +169,8 @@ export function askReplyOf(rpc: unknown): AskReply {
       question: typeof cl.question === "string" ? cl.question : "",
       options: choices.filter((c) => typeof c.label === "string").map((c) => ({ label: c.label as string, value: c.value })),
       attemptsUsed: typeof ctx.attempts_used === "number" ? ctx.attempts_used : 1,
+      id: typeof cl.id === "string" ? cl.id : "",
+      multiple: cl.multiple === true,
     };
   }
   const md = str(p.answer_md) ?? "";
@@ -164,16 +178,26 @@ export function askReplyOf(rpc: unknown): AskReply {
   const general = stringsOf(p.general_said).length > 0 ? stringsOf(p.general_said) : stringsOf((p.answer_prose as { general?: unknown } | undefined)?.general);
   const prose = stringsOf((p.answer_prose as { sentences?: unknown } | undefined)?.sentences).join(" ");
   const model = str(p.writer_model);
+  const gaps = stringsOf(p.honest_gaps);
+  // With no sentences of Bevia's, the plain answer stands in; it already carries the general sentences and the gaps,
+  // which are shown apart below, so each is taken out of it and shown once (founder 2026-12-07, a Logseq answer that
+  // said its general paragraph twice: "this is not very helpful").
+  const fallback = [...general, ...gaps]
+    .filter((x) => x.trim().length > 0)
+    .reduce((t, x) => t.split(x).join(""), plain || md)
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
   return {
     kind: "answer",
     // Bevia's own sentences, joined, never rewritten, as in Obsidian and VS Code. The markdown answer is the full record an
     // AI app reads (sources, what was searched, records held back and why); shown to a person in Logseq it buried the
     // answer (founder 2026-12-06, in Logseq). It stands in only when Bevia wrote no sentences.
-    text: prose || plain || md,
+    text: prose || fallback,
     general,
     cited: Array.isArray(p.cited) ? itemsOf(p.cited) : numberedCited(p),
     askBack: str(p.ask_back),
-    gaps: stringsOf(p.honest_gaps),
+    gaps,
     ...(model ? { model } : {}),
   };
 }
