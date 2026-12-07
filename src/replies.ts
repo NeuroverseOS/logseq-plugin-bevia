@@ -166,8 +166,10 @@ export function askReplyOf(rpc: unknown): AskReply {
   const model = str(p.writer_model);
   return {
     kind: "answer",
-    // Bevia's written answer is relayed as it is; its own sentences or plain view stand in only when it sent no written one.
-    text: md || prose || plain,
+    // Bevia's own sentences, joined, never rewritten, as in Obsidian and VS Code. The markdown answer is the full record an
+    // AI app reads (sources, what was searched, records held back and why); shown to a person in Logseq it buried the
+    // answer (founder 2026-12-06, in Logseq). It stands in only when Bevia wrote no sentences.
+    text: prose || plain || md,
     general,
     cited: Array.isArray(p.cited) ? itemsOf(p.cited) : numberedCited(p),
     askBack: str(p.ask_back),
