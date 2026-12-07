@@ -1,0 +1,69 @@
+:root {
+  --bg: #ffffff;
+  --panel: #f6f6f4;
+  --text: #1f2328;
+  --quiet: #6a6f76;
+  --line: #dedfe0;
+  --accent: #2f6fed;
+  --accent-text: #ffffff;
+  --ok: #1a7f4b;
+  --warn: #9a6700;
+}
+:root[data-theme="dark"] {
+  --bg: #1c1d20;
+  --panel: #25272b;
+  --text: #e6e7e9;
+  --quiet: #9aa0a8;
+  --line: #3a3d42;
+  --accent: #6c9cff;
+  --accent-text: #0e1116;
+  --ok: #4fc08d;
+  --warn: #e3b341;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: transparent; }
+body { font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; color: var(--text); }
+#app { height: 100%; display: flex; flex-direction: column; background: var(--bg); border-left: 1px solid var(--line); box-shadow: -6px 0 18px rgba(0, 0, 0, 0.12); }
+header { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+header strong { margin-right: 8px; }
+.grow { flex: 1; }
+.status { padding: 6px 12px; font-size: 12px; color: var(--warn); border-bottom: 1px solid var(--line); }
+.status.linked { color: var(--ok); }
+.btn { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.btn.on { border-color: var(--accent); color: var(--accent); }
+.btn.tab { background: transparent; border-color: transparent; }
+.btn.tab.on { border-color: var(--line); background: var(--panel); color: var(--text); }
+.btn.bare { background: transparent; border-color: transparent; color: var(--quiet); padding: 4px 6px; }
+.field { font: inherit; width: 100%; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+.field:focus { outline: none; border-color: var(--accent); }
+.quiet, .from { color: var(--quiet); font-size: 12px; }
+.label { margin: 10px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--quiet); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.words { white-space: pre-wrap; overflow-wrap: anywhere; }
+.words.question { font-weight: 600; margin-top: 6px; }
+
+.home { flex: 1; overflow-y: auto; padding: 12px; }
+.lede { margin: 0 0 12px; }
+.step { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.step h3 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.step p { margin: 0; }
+.num { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); font-size: 12px; }
+.step.done .num { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+.note { padding: 8px 10px; border-radius: 6px; background: var(--panel); }
+
+.chat { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
+.modes { margin-top: 0; }
+.messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.msg { border-radius: 8px; padding: 8px 10px; background: var(--panel); }
+.msg.person { align-self: flex-end; max-width: 92%; border: 1px solid var(--line); background: var(--bg); }
+.msg.note { background: transparent; padding: 2px 4px; }
+.general { margin-top: 8px; padding-left: 8px; border-left: 2px solid var(--line); color: var(--quiet); }
+.general .label { margin-top: 0; }
+.sourced { margin: 0; padding-left: 18px; }
+.sourced li { margin-bottom: 6px; }
+.kept { color: var(--ok); }
+.about { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--quiet); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px 2px 8px; }
+.compose { display: flex; gap: 6px; align-items: flex-end; }
+.compose textarea { resize: none; }

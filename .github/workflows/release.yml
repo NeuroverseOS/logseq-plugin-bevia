@@ -1,0 +1,66 @@
+# Bevia for Logseq: release automation for the PUBLIC plugin repo. This file is .github/workflows/release.yml
+# in the public plugin repo.
+#
+# What the Logseq marketplace needs (logseq/marketplace README):
+#   - a public GitHub repo with a release made from a tag;
+#   - a zip attached to that release (besides GitHub's own "Source code" zip) holding the built plugin:
+#     package.json (with its "logseq" block), the icon, the README and dist/;
+#   - packages/<id>/manifest.json (+ icon) added to logseq/marketplace by pull request, once.
+#
+# Trigger: pushing a version tag equal to package.json "version" (with or without a leading "v"), or a manual run.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "*"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+env:
+  PLUGIN_NAME: logseq-plugin-bevia
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Resolve version from package.json
+        id: v
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tag matches package.json (tag pushes only)
+        if: github.ref_type == 'tag'
+        run: |
+          if [ "${GITHUB_REF_NAME#v}" != "${{ steps.v.outputs.version }}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} != package.json version ${{ steps.v.outputs.version }}" >&2
+            exit 1
+          fi
+
+      - name: Build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Zip the plugin
+        run: |
+          mkdir "${PLUGIN_NAME}"
+          cp -R dist package.json icon.png README.md LICENSE "${PLUGIN_NAME}/"
+          zip -r "${PLUGIN_NAME}.zip" "${PLUGIN_NAME}"
+
+      - name: Create release with the zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.ref_type == 'tag' && github.ref_name || steps.v.outputs.version }}"
+          gh release create "$TAG" --title "Bevia for Logseq ${{ steps.v.outputs.version }}" \
+            --notes "The zip below is what Logseq installs." "${PLUGIN_NAME}.zip" package.json || \
+          gh release upload "$TAG" "${PLUGIN_NAME}.zip" package.json --clobber

@@ -1,0 +1,46 @@
+{
+  "name": "logseq-plugin-bevia",
+  "version": "0.1.0",
+  "description": "Connects your notes for you: what agrees, what changed and where each idea came from. Then use it as private AI memory, with sources and dates. Needs the free Bevia app. Stays on your computer.",
+  "author": "Bevia",
+  "license": "MIT",
+  "homepage": "https://bevia.co",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NeuroverseOS/logseq-plugin-bevia.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NeuroverseOS/logseq-plugin-bevia/issues"
+  },
+  "main": "dist/index.html",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "tsc --noEmit && vite build"
+  },
+  "keywords": [
+    "logseq-plugin",
+    "bevia",
+    "connections",
+    "links",
+    "ai",
+    "memory",
+    "mcp",
+    "local",
+    "private",
+    "chat"
+  ],
+  "logseq": {
+    "id": "bevia",
+    "title": "Bevia",
+    "icon": "./icon.png"
+  },
+  "devDependencies": {
+    "@logseq/libs": "^0.0.17",
+    "typescript": "^5.4.5",
+    "vite": "^6.4.6"
+  },
+  "overrides": {
+    "dompurify": "^3.5.1",
+    "lodash-es": "^4.18.1"
+  }
+}
