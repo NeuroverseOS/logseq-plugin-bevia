@@ -328,8 +328,10 @@ function render(): void {
     tab = t;
     render();
   };
-  paintStatus();
-  root.replaceChildren(
+  try {
+    paintStatus();
+    const unconnected = link.state === "unpaired" || link.state === "noport";
+    root.replaceChildren(
     h(
       "header",
       {},
@@ -342,8 +344,15 @@ function render(): void {
     // On Home the steps say what to do; a line on top repeating them was confusing (founder 2026-12-06, in Logseq 2.0:
     // "see how it says this at the top? its really confusing"). It shows on Chat, and on Home only once connected.
     ...(tab === "chat" || link.state === "linked" ? [statusEl] : []),
+    // On Chat the connect button sits under the line that asks for it, so connecting never depends on the Home tab
+    // (founder 2026-12-07, after switching Worlds: "home button doesn't work?").
+    ...(tab === "chat" && unconnected ? [h("div", { class: "row" }, button("Connect this graph", () => { tab = "home"; void onConnect(); }, "primary"))] : []),
     tab === "home" ? homeView() : chatView(),
-  );
+    );
+  } catch (e) {
+    console.error("Bevia panel", e);
+    root.replaceChildren(h("div", { class: "home" }, h("p", { class: "note" }, "This panel got stuck. Close it and open it again.")));
+  }
 }
 
 function open(t: Tab): void {

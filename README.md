@@ -19,7 +19,9 @@ platform. Never your notes, names, paths, questions or answers. Every
 field it can send is listed at https://bevia.co/privacy. This plugin sends
 us nothing.
 
-<!-- Screenshots go here before the marketplace pull request: Bevia Home, the chat, and "Check this block". -->
+![Coach in the Bevia panel: asked what the writing argues most and leaves unfinished, it answers from the notes, offers next steps, and lists each source with who wrote it and when](https://raw.githubusercontent.com/NeuroverseOS/logseq-plugin-bevia/main/screenshots/coach.png)
+
+![After a pick, Coach suggests a direction and shows the passages it drew on, each with its source and date](https://raw.githubusercontent.com/NeuroverseOS/logseq-plugin-bevia/main/screenshots/coach-reply.png)
 
 ## What you need
 

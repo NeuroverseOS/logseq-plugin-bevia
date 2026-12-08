@@ -1,6 +1,6 @@
 {
   "name": "logseq-plugin-bevia",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Connects your notes for you: what agrees, what changed and where each idea came from. Then use it as private AI memory, with sources and dates. Needs the free Bevia app. Stays on your computer.",
   "author": "Bevia",
   "license": "MIT",
