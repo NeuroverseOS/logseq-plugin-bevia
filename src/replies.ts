@@ -126,6 +126,8 @@ export type AskReply =
       text: string;
       /** Sentences said from general knowledge: shown apart, never as something about the person. */
       general: string[];
+      /** Bevia's reasoning from what it found (reasoning/v1): shown apart, never as something the World states. */
+      reasoning: string[];
       /** What the answer rests on (or, with no answer written, what the search found). */
       cited: SourcedItem[];
       /** A question Bevia asked back for a missing fact. */
@@ -176,13 +178,14 @@ export function askReplyOf(rpc: unknown): AskReply {
   const md = str(p.answer_md) ?? "";
   const plain = str(p.answer_plain) ?? "";
   const general = stringsOf(p.general_said).length > 0 ? stringsOf(p.general_said) : stringsOf((p.answer_prose as { general?: unknown } | undefined)?.general);
+  const reasoning = stringsOf(p.reasoning_said).length > 0 ? stringsOf(p.reasoning_said) : stringsOf((p.answer_prose as { reasoning?: unknown } | undefined)?.reasoning);
   const prose = stringsOf((p.answer_prose as { sentences?: unknown } | undefined)?.sentences).join(" ");
   const model = str(p.writer_model);
   const gaps = stringsOf(p.honest_gaps);
   // With no sentences of Bevia's, the plain answer stands in; it already carries the general sentences and the gaps,
   // which are shown apart below, so each is taken out of it and shown once (founder 2026-12-07, a Logseq answer that
   // said its general paragraph twice: "this is not very helpful").
-  const fallback = [...general, ...gaps]
+  const fallback = [...general, ...reasoning, ...gaps]
     .filter((x) => x.trim().length > 0)
     .reduce((t, x) => t.split(x).join(""), plain || md)
     .replace(/[ \t]+\n/g, "\n")
@@ -195,6 +198,7 @@ export function askReplyOf(rpc: unknown): AskReply {
     // answer (founder 2026-12-06, in Logseq). It stands in only when Bevia wrote no sentences.
     text: prose || fallback,
     general,
+    reasoning,
     cited: Array.isArray(p.cited) ? itemsOf(p.cited) : numberedCited(p),
     askBack: str(p.ask_back),
     gaps,

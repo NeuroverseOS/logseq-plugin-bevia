@@ -79,7 +79,7 @@ export async function askTurn(args: {
     return { kind: "unavailable", reason: reasonFor(e) };
   }
   if (keep && reply.kind === "answer") {
-    const bevias = [...reply.general, ...(reply.askBack ? [reply.askBack] : [])];
+    const bevias = [...reply.general, ...reply.reasoning, ...(reply.askBack ? [reply.askBack] : [])];
     if (bevias.length > 0) void capture(ASK_PLATFORM, thread, { speaker: "Bevia", declared_role: "assistant", text: bevias.join(" "), emitted_at: now(), ...(reply.model ? { model: reply.model } : {}) });
   }
   return reply;

@@ -249,6 +249,7 @@ async function send(text: string, clarification?: { answers: string; chosen: unk
         pendingClarify = null;
         const box = h("div", {});
         if (reply.text) box.append(words(reply.text));
+        if (reply.reasoning.length) box.append(h("div", { class: "reasoning" }, h("div", { class: "label" }, "Reasoning from what's in your World"), words(reply.reasoning.join(" "))));
         if (reply.general.length) box.append(h("div", { class: "general" }, h("div", { class: "label" }, "General knowledge, not from your World"), words(reply.general.join(" "))));
         if (reply.askBack) box.append(words(reply.askBack));
         if (reply.cited.length) box.append(h("div", { class: "label" }, reply.text ? "From your World" : "What the search reached in your World"), sourced(reply.cited));

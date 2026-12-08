@@ -61,6 +61,8 @@ header strong { margin-right: 8px; }
 .msg.note { background: transparent; padding: 2px 4px; }
 .general { margin-top: 8px; padding-left: 8px; border-left: 2px solid var(--line); color: var(--quiet); }
 .general .label { margin-top: 0; }
+.reasoning { margin-top: 8px; padding-left: 8px; border-left: 2px solid var(--accent); }
+.reasoning .label { margin-top: 0; }
 .sourced { margin: 0; padding-left: 18px; }
 .sourced li { margin-bottom: 6px; }
 .kept { color: var(--ok); }
