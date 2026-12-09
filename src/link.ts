@@ -13,7 +13,7 @@ export type Link =
   | { state: "waiting"; port: number; token: string } // Bevia knows this graph, and waits for its owner to let it in
   | { state: "linked"; port: number; token: string };
 
-export const KEYS_PLACE = "Settings → Out of Bevia → Keys";
+export const KEYS_PLACE = "Settings → Share your World → Keys";
 const PROOF_KEY = ".bevia-pair-proof";
 
 export class BeviaError extends Error {}
